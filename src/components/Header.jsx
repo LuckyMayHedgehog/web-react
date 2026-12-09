@@ -1,25 +1,32 @@
-import { NavLink } from 'react-router'
-import { useTheme } from '../context/ThemeContext.jsx'
+import { useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { toggleTheme } from '../features/theme/themeSlice';
+import { NavLink } from 'react-router';
 
 export default function Header() {
-  const { theme, toggleTheme } = useTheme()
-  const baseClass = 'nav__link'
+  const theme = useSelector((state) => state.theme.mode);
+  const dispatch = useDispatch();
+  const baseClass = 'nav__link';
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   function getNavLinkClass({ isActive, isPending }) {
-    let classes = baseClass
+    let classes = baseClass;
     if (isPending) {
-      classes += ' nav__link--pending'
+      classes += ' nav__link--pending';
     }
     if (isActive) {
-      classes += ' nav__link--active'
+      classes += ' nav__link--active';
     }
-    return classes
+    return classes;
   }
 
   return (
     <header className="header">
       <div className="header_inner">
-        <h1 style={{ margin: 0, color: 'var(--brand)' }}>Лабораторна робота № 12</h1>
+        <h1 style={{ margin: 0, color: 'var(--brand)' }}>Лабораторна робота № 13</h1>
       </div>
       <nav className="nav" aria-label="Головна навігація">
         <NavLink to="/" end className={getNavLinkClass}>
@@ -35,7 +42,7 @@ export default function Header() {
           <button
             type="button"
             className="nav_link nav_link-cta"
-            onClick={toggleTheme}
+            onClick={() => dispatch(toggleTheme())}
             title="Перемикач теми"
             style={{ cursor: 'pointer' }}
           >
@@ -44,5 +51,5 @@ export default function Header() {
         </div>
       </nav>
     </header>
-  )
+  );
 }
