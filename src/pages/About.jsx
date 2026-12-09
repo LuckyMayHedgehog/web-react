@@ -1,24 +1,34 @@
-import { useState, useMemo } from 'react'
-import { useFetchEmployees } from '../hooks/useFetchEmployees.js'
-import EmployeeCard from '../components/EmployeeCard.jsx'
-
-const ENDPOINT = 'https://jsonplaceholder.typicode.com/users'
+import { useState, useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchEmployees } from '../features/employees/employeesThunks.js';
+import EmployeeCard from '../components/EmployeeCard.jsx';
 
 export default function About() {
-  const { data, loading, error } = useFetchEmployees(ENDPOINT)
-  const [q, setQ] = useState('')
+  const dispatch = useDispatch();
+  const { items, status, error } = useSelector((state) => state.employees);
+  const [q, setQ] = useState('');
+
+  useEffect(() => {
+    if (status === 'idle') {
+      dispatch(fetchEmployees());
+    }
+  }, [status, dispatch]);
 
   const list = useMemo(() => {
-    const items = Array.isArray(data) ? data : []
-    if (!q) return items
+    const data = Array.isArray(items) ? items : [];
+    if (!q) return data;
 
-    const n = q.toLowerCase()
-    return items.filter(
+    const n = q.toLowerCase();
+    return data.filter(
       (u) =>
         u.name.toLowerCase().includes(n) ||
         (u.company?.name || '').toLowerCase().includes(n)
-    )
-  }, [data, q])
+    );
+  }, [items, q]);
+
+  const loading = status === 'loading';
+  const hasError = status === 'failed' && error;
+  const noData = status === 'succeeded' && Array.isArray(list) && list.length === 0;
 
   return (
     <div>
@@ -47,15 +57,28 @@ export default function About() {
       </div>
 
       {loading && <p>Завантаження...</p>}
-      {error && <p style={{ color: '#ef4444' }}>Помилка завантаження: {error}</p>}
 
-      {!loading && !error && (
+      {!loading && hasError && (
+        <div
+          style={{
+            border: '1px solid var(--border)',
+            padding: '1rem',
+            borderRadius: '8px',
+          }}
+        >
+          Помилка: {error}
+        </div>
+      )}
+
+      {!loading && !hasError && noData && <p>Даних немає</p>}
+
+      {!loading && !hasError && Array.isArray(list) && list.length > 0 && (
         <div className="cards">
-          {list.map((user) => (
-            <EmployeeCard key={user.id} user={user} />
+          {list.map((u) => (
+            <EmployeeCard key={u.id} user={u} />
           ))}
         </div>
       )}
     </div>
-  )
+  );
 }
